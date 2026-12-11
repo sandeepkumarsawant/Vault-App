@@ -96,7 +96,8 @@ class AuthService {
     final n = int.parse(await _store.read(key: 'fails') ?? '0') + 1;
     await _store.write(key: 'fails', value: '$n');
     if (n < 5) return null;
-    final secs = (30 * (1 << (n - 5).clamp(0, 7))).clamp(30, 3600);
+    final shift = (n - 5).clamp(0, 7).toInt();
+    final secs = (30 * (1 << shift)).clamp(30, 3600).toInt();
     final until = DateTime.now().add(Duration(seconds: secs));
     await _store.write(
       key: 'lock_until',
